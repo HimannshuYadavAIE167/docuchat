@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docuchat"
+version = "0.1.0"
+description = "Grounded multi-workspace document chat with clickable page citations"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Web UI & REST API
+    "nicegui>=2.10.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.17",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+
+    # Database, Async/Sync Drivers, Migrations & Vector Search
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "psycopg2-binary>=2.9.10",
+    "pgvector>=0.3.6",
+    "alembic>=1.14.0",
+
+    # Background Worker Queue, Cache & Rate Limiting
+    "celery[redis]>=5.4.0",
+    "redis>=5.2.0",
+
+    # S3-Compatible Object Storage (S3 / MinIO / Cloudflare R2 / Supabase Storage)
+    "boto3>=1.35.0",
+
+    # Document Parsing, OCR, Page Highlighting & Web Ingestion
+    "pymupdf>=1.24.14",
+    "python-docx>=1.1.2",
+    "pytesseract>=0.3.13",
+    "pillow>=11.0.0",
+    "beautifulsoup4>=4.12.3",
+    "httpx>=0.28.0",
+
+    # LLM Providers, Embeddings & Token Counting
+    "openai>=1.55.0",
+    "anthropic>=0.40.0",
+    "tiktoken>=0.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
