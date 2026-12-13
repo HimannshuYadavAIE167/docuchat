@@ -18,3 +18,4 @@ RUN pip install --no-cache-dir -e . && chown -R appuser:appuser /app
 USER appuser
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8080
+CMD ["python", "-m", "app.start"]
