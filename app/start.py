@@ -1,5 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+import gc
 import os
-import subprocess
 import sys
 import traceback
 import uvicorn
@@ -10,27 +11,19 @@ def main() -> None:
         print("[start] Running database migrations...", flush=True)
         from app.db.migrate import run_controlled_migrations
         run_controlled_migrations()
+        gc.collect()
 
-        print("[start] Launching Celery worker...", flush=True)
-        worker = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "celery",
-                "-A",
-                "app.workers.ingest.celery_app",
-                "worker",
-                "--loglevel=info",
-                "--concurrency=1",
-            ]
-        )
+        print("[start] Enabling lightweight background ingestion thread...", flush=True)
+        from app.workers.ingest import ingest_document_task
+        executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ingest")
+        ingest_document_task.delay = lambda doc_id: executor.submit(ingest_document_task.run, doc_id)
 
         port = int(os.environ.get("PORT", "8080"))
         print(f"[start] Starting Uvicorn on 0.0.0.0:{port}...", flush=True)
         try:
             uvicorn.run("app.main:fastapi_app", host="0.0.0.0", port=port, reload=False)
         finally:
-            worker.terminate()
+            executor.shutdown(wait=False)
     except Exception:
         traceback.print_exc()
         sys.stdout.flush()
