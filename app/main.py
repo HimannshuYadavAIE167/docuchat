@@ -23,9 +23,13 @@ fastapi_app.include_router(api_v1_router)
 fastapi_app.add_api_route("/auth/google/callback", google_oauth_callback, methods=["GET"])
 
 
-@fastapi_app.get("/health")
+@fastapi_app.api_route("/health", methods=["GET", "HEAD"])
 async def health() -> dict[str, str]:
-    return {"status": "ok"}
+    from sqlalchemy import text
+    from app.db.session import AsyncSessionLocal
+    async with AsyncSessionLocal() as db:
+        await db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected"}
 
 
 ui.run_with(
